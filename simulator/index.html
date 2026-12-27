@@ -1,0 +1,31 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SJMap — Mô phỏng tốc độ</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;background:#eef6ff;color:#10233f}main{max-width:900px;margin:auto;padding:24px}.card{background:rgba(255,255,255,.82);backdrop-filter:blur(18px);border:1px solid #fff;border-radius:28px;padding:22px;box-shadow:0 18px 50px #7aa7d633}h1{margin:0 0 6px}.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}button{border:0;border-radius:999px;padding:14px;font-size:17px;background:#dceeff}button.active{background:#147ce5;color:white;font-weight:700}.speed{font-size:64px;font-weight:800;letter-spacing:-2px}.unit{font-size:22px;color:#5b718c}input{width:100%}canvas{width:100%;height:240px;background:#f7fbff;border-radius:20px}.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.note{color:#5b718c}</style>
+<main><div class="card"><h1>SJMap</h1><div class="note">Việt hoá 100% · tốc độ di chuyển thật · chỉ kiểm thử trên thiết bị của bạn</div>
+<div class="modes"><button data-mode="walk">Đi bộ</button><button data-mode="motorbike" class="active">Xe máy</button><button data-mode="car">Ô tô</button></div>
+<div class="row"><label>Tốc độ hành trình <b id="cruiseLabel">35 km/h</b></label><span id="limit">Giới hạn 10–80 km/h</span></div>
+<input id="cruise" type="range" min="10" max="80" value="35">
+<div class="speed"><span id="speed">0,0</span> <span class="unit">km/h</span></div>
+<div class="row"><b id="status">Đang tăng tốc</b><span id="accel">Gia tốc 0,00 m/s²</span></div>
+<canvas id="chart" width="1000" height="300"></canvas>
+<p class="note">Mô phỏng tăng tốc, giảm tốc, dao động tự nhiên, cua chậm và dừng chờ giao thông. Không chứa chứng chỉ MFi hay khóa riêng.</p>
+</div></main>
+<script>
+const modes={walk:{name:'Đi bộ',def:5,min:2,max:10,acc:.8,dec:1,jerk:1.5,var:.08,corner:.6},motorbike:{name:'Xe máy',def:35,min:10,max:80,acc:2.2,dec:3.2,jerk:3.5,var:.06,corner:.42},car:{name:'Ô tô',def:50,min:10,max:120,acc:2.8,dec:3.8,jerk:4.5,var:.05,corner:.35}};
+let mode=modes.motorbike,speed=0,accel=0,t=0,stop=0,nextStop=55,history=[];
+const $=id=>document.getElementById(id),cruise=$('cruise');
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{document.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=modes[b.dataset.mode];cruise.min=mode.min;cruise.max=mode.max;cruise.value=mode.def;speed=0;accel=0;t=0;stop=0;history=[];nextStop=mode===modes.walk?240:55;sync()});
+function sync(){$('cruiseLabel').textContent=cruise.value+' km/h';$('limit').textContent=`Giới hạn ${mode.min}–${mode.max} km/h`}
+cruise.oninput=sync;sync();
+setInterval(()=>{const dt=.25;t+=dt;if(stop<=0&&t>=nextStop&&speed>2){stop=mode===modes.walk?7:12;nextStop=t+(mode===modes.walk?220:75)}
+let target=+cruise.value*(1+(Math.sin(t*.23)*.6+Math.sin(t*.071+1.7)*.4)*mode.var);
+const phase=t%45;if(phase>38)target=Math.min(target,+cruise.value*mode.corner);
+if(stop>0){stop-=dt;target=0}
+const targetMps=target/3.6,desired=targetMps>speed/3.6?Math.min(mode.acc,(targetMps-speed/3.6)/dt):Math.max(-mode.dec,(targetMps-speed/3.6)/dt);
+accel+=Math.max(-mode.jerk*dt,Math.min(mode.jerk*dt,desired-accel));speed=Math.max(0,Math.min(mode.max,speed+accel*dt*3.6));if(target===0&&speed<.3){speed=0;accel=0}
+history.push(speed);if(history.length>240)history.shift();
+$('speed').textContent=speed.toFixed(1).replace('.',',');$('accel').textContent='Gia tốc '+accel.toFixed(2).replace('.',',')+' m/s²';
+$('status').textContent=stop>0?'Đang dừng chờ':phase>38?'Đang chậm lại khi cua':accel>.15?'Đang tăng tốc':accel<-.15?'Đang giảm tốc':'Đang di chuyển ổn định';
+const c=$('chart'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.strokeStyle='#147ce5';x.lineWidth=5;x.beginPath();history.forEach((v,i)=>{const px=i/(239)*c.width,py=c.height-20-(v/mode.max)*(c.height-40);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+},250);
+</script></html>

@@ -1,0 +1,18 @@
+name: SJMap
+options:
+  bundleIdPrefix: vn.sjmap
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  SJMap:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: vn.sjmap.app
+        INFOPLIST_FILE: App/Info.plist
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"

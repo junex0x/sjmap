@@ -1,0 +1,3 @@
+"NSLocationWhenInUseUsageDescription" = "Dùng trong lúc mô phỏng vị trí để giữ SJMap chạy nền và kích hoạt đăng ký Dịch vụ định vị của hệ thống.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Dùng trong lúc mô phỏng vị trí để giữ SJMap hoạt động ở nền và tránh hệ thống tạm dừng làm mất vị trí mô phỏng.";
+"CFBundleDisplayName" = "SJMap";
